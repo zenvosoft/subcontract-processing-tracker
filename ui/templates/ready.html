@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>Ready to send</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/lots/new">Add lot</a>{{end}}</div></div>
+<form class="filters" method="get" action="/ready">{{choose .D.F "process" "Process" .D.Processes}}<button type="submit">Show</button><a class="button ghost" href="/ready">Clear</a></form>
+<form method="post" action="/ready">{{csrf $}}
+<div class="table-wrap"><table><thead><tr>{{if can $ "operator"}}<th></th>{{end}}<th>Lot</th><th>Job</th><th>Part</th><th>Process</th><th class="num">Pieces</th><th class="num">Rework</th><th>Needed by</th><th>Send by</th><th>Approved processors</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr>{{if can $ "operator"}}<td><input type="checkbox" name="lot" value="{{.ID}}" aria-label="Choose {{.Number}}"></td>{{end}}<td><a href="/lots/{{.ID}}">{{.Number}}</a></td><td>{{.Job}}</td><td>{{.Part}}</td><td>{{.Process.Code}}</td><td class="num">{{.Free}}</td><td class="num">{{if .FreeRe}}{{.FreeRe}}{{end}}</td><td>{{date .NeedBy}}</td><td>{{if .Options}}{{date .SendBy}}{{if .TooLate}} {{badge "bad" "Too late"}}{{end}}{{end}}</td><td>{{if .Options}}{{join .Options ", "}}{{else}}{{badge "bad" "None"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">Nothing waits to be sent.</td></tr>{{end}}</tbody></table></div>
+{{if and .D.Rows (can $ "operator")}}<section class="card"><h2>Put the ticked lots on a shipment</h2><div class="inline"><div class="field"><label for="to">Processor</label><select id="to" name="processor_id" required><option value="">Choose…</option>{{range .D.Processors}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div><button type="submit">Create draft</button></div></section>{{end}}
+</form>
+<p class="hint">Send by = needed by − transport back − processing days − transport out, counted in working days, for the quickest approved processor.</p>
+{{end}}

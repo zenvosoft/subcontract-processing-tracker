@@ -1,0 +1,6 @@
+{{define "content"}}<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "code" "Short code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}
+{{input .D.F "contact" "Contact person" "text" "maxlength=100"}}{{input .D.F "phone" "Phone" "tel" "maxlength=40"}}
+{{input .D.F "email" "Email" "email" "maxlength=120"}}{{input .D.F "transit" "Working days for transport, one way" "number" "required" "min=0" "max=60"}}</div>
+{{textarea .D.F "address" "Address for the delivery note" "maxlength=300"}}{{textarea .D.F "note" "Note, such as opening hours or packaging" "maxlength=1000"}}{{checkbox .D.F "active" "In use"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

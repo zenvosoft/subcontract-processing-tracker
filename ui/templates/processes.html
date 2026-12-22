@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Processes</h1>{{if can $ "supervisor"}}<a class="button" href="/processes/new">Add process</a>{{end}}</div>
+<form class="filters" method="get" action="/processes">{{input .D.F "q" "Code, name or specification" "search"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Specification</th><th>Limits</th><th>Certificate</th><th></th></tr></thead><tbody>{{range .D.Rows}}<tr><td><a href="/processes/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}</td><td>{{.Spec}}</td><td>{{.Limits}}</td><td>{{if .NeedsCert}}Required{{else}}Not required{{end}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="6" class="empty">No processes found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

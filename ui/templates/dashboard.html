@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions"><a class="button" href="/ready">Send parts</a><a class="button ghost" href="/shipments?state=away">Receive parts</a></div></div>
+{{if .D.Unbalanced}}<div class="notice bad"><strong>The pieces of these lots do not add up.</strong> This points to damaged data. {{range .D.Unbalanced}}<a href="/lots/{{.ID}}">{{.Number}}</a> {{end}}</div>{{end}}
+<div id="live" data-refresh="60">
+<div class="stats">
+<div class="stat{{if .D.Late}} bad{{end}}"><strong>{{len .D.Late}}</strong><span>shipments overdue</span></div>
+<div class="stat{{if .D.ReadyLate}} bad{{end}}"><strong>{{.D.Ready}}</strong><span>lots to send, {{.D.ReadyLate}} of them too late to be back in time</span></div>
+<div class="stat"><strong>{{num .D.Away}}</strong><span>pieces at processors, worth {{printf "%.0f" .D.AwayValue}}</span></div>
+<div class="stat{{if .D.QueueLate}} bad{{end}}"><strong>{{len .D.Queue}}</strong><span>receipts to inspect, {{.D.QueueLate}} waiting more than {{.D.InspectionMaxDays}} days</span></div>
+<div class="stat{{if .D.Hold}} warn{{end}}"><strong>{{len .D.Hold}}</strong><span>lots with rejected pieces and no decision</span></div>
+<div class="stat{{if .D.Queries}} warn{{end}}"><strong>{{len .D.Queries}}</strong><span>invoices that differ</span></div>
+</div>
+<h2>Overdue at a processor</h2>{{template "shipmenttable" .D.Late}}
+</div>
+{{if .D.Queue}}<h2>Waiting for inspection</h2>{{template "receipttable" .D.Queue}}{{end}}
+{{if .D.Hold}}<h2>Rejected pieces without a decision</h2>{{template "lottable" .D.Hold}}{{end}}
+<div class="grid two">
+<section class="card"><h2>What each processor holds</h2>{{if .D.AtProcessor}}<div class="table-wrap"><table><thead><tr><th>Processor</th><th class="num">Shipments</th><th class="num">Pieces</th><th class="num">Value</th><th>Oldest sent</th></tr></thead><tbody>{{range .D.AtProcessor}}<tr><td><a href="/processors/{{.Processor.ID}}">{{.Processor.Label}}</a></td><td class="num">{{.Shipments}}</td><td class="num">{{.Pieces}}</td><td class="num">{{printf "%.2f" .Value}}</td><td>{{date .Oldest}}</td></tr>{{end}}</tbody></table></div><p class="hint">Value = pieces still out × cost of one piece before the process. Compare it with the insurance of the processor.</p>{{else}}<p class="empty">Nothing is out.</p>{{end}}</section>
+<section class="card"><h2>Approvals that end soon</h2>{{if .D.Approvals}}<ul>{{range .D.Approvals}}<li><a href="/processors/{{.ProcessorID}}">{{.Processor.Code}}</a> for {{.Process.Code}}: {{date .ValidUntil}} {{badge .StatusKind .StatusText}}</li>{{end}}</ul>{{else}}<p class="empty">All approvals are valid for longer.</p>{{end}}</section>
+</div>
+{{if .D.Queries}}<section class="card"><h2>Invoices that differ</h2><ul>{{range .D.Queries}}<li><a href="/shipments/{{.ShipmentID}}">{{.Processor.Code}} {{.Number}}</a>: {{printf "%.2f" .Amount}}, expected {{printf "%.2f" .Expected}}</li>{{end}}</ul></section>{{end}}
+{{end}}

@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Invoices</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/invoices">{{choose .D.F "state" "Status" .D.States}}<button type="submit">Show</button><a class="button ghost" href="/invoices">Clear</a></form>
+<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Processor</th><th>Shipment</th><th>Date</th><th class="num">Amount</th><th class="num">Expected</th><th class="num">Difference</th><th>Status</th><th>Note</th></tr></thead><tbody>{{range .D.Rows}}<tr><td>{{.Number}}</td><td>{{.Processor.Label}}</td><td><a href="/shipments/{{.ShipmentID}}">{{.Shipment.Number}}</a></td><td>{{date .On}}</td><td class="num">{{printf "%.2f" .Amount}}</td><td class="num">{{printf "%.2f" .Expected}}</td><td class="num">{{printf "%.2f" .Difference}}</td><td>{{badge .StatusKind .StatusText}}</td><td>{{.Note}}</td></tr>{{else}}<tr><td colspan="9" class="empty">No invoices found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+<p class="hint">Enter invoices on the page of their shipment. Expected = agreed price of the pieces back at that moment − invoices already entered for the shipment.</p>
+{{end}}

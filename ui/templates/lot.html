@@ -1,0 +1,34 @@
+{{define "content"}}{{$l := .D}}
+<div class="page-head"><h1>{{$l.Number}} {{badge $l.StatusKind $l.StatusText}}{{if $l.Late}} {{badge "bad" "Late"}}{{end}}</h1><div class="actions">{{if and (can $ "operator") (not $l.Cancelled)}}<a class="button ghost" href="/lots/{{$l.ID}}/edit">Edit</a>{{end}}{{if or $l.Free $l.FreeRe}}<a class="button" href="/ready?process={{$l.ProcessID}}">Send</a>{{end}}</div></div>
+<div class="flow">
+<div class="{{if $l.ToSend}}on{{end}}"><strong>{{$l.ToSend}}</strong><span>to send</span></div>
+<div class="{{if $l.Out}}on{{end}}"><strong>{{$l.Out}}</strong><span>at processor</span></div>
+<div class="{{if $l.Inspect}}on{{end}}"><strong>{{$l.Inspect}}</strong><span>to inspect</span></div>
+<div class="{{if $l.Hold}}on bad{{end}}"><strong>{{$l.Hold}}</strong><span>rejected</span></div>
+<div class="{{if $l.ToRework}}on{{end}}"><strong>{{$l.ToRework}}</strong><span>rework to send</span></div>
+<div class="{{if $l.Good}}on good{{end}}"><strong>{{$l.Good}}</strong><span>good</span></div>
+<div class="{{if $l.Scrapped}}on bad{{end}}"><strong>{{$l.Scrapped}}</strong><span>scrapped</span></div>
+<div class="{{if $l.Lost}}on bad{{end}}"><strong>{{$l.Lost}}</strong><span>lost</span></div>
+</div>
+{{if $l.TooLate}}<p class="notice">These pieces had to leave by {{date $l.SendBy}} to be back by {{date $l.NeedBy}}, with the quickest approved processor.</p>{{end}}
+<section class="card"><dl class="facts">
+<dt>Part</dt><dd>{{$l.Part}}{{if $l.Revision}} rev {{$l.Revision}}{{end}} {{$l.Description}}</dd>
+<dt>Job</dt><dd>{{$l.Job}}</dd>
+<dt>Process</dt><dd><a href="/processes/{{$l.ProcessID}}">{{$l.Process.Label}}</a>, {{$l.Process.Spec}}</dd>
+<dt>Pieces</dt><dd>{{$l.Qty}}{{if $l.Grams}}, {{num $l.Grams}} g each{{end}}{{if $l.Value}}, cost {{num $l.Value}} each{{end}}</dd>
+<dt>Needed back by</dt><dd>{{date $l.NeedBy}}</dd>
+{{if and (or $l.ToSend $l.ToRework) (not $l.Cancelled)}}<dt>Send by</dt><dd>{{if $l.Options}}{{date $l.SendBy}}, approved: {{join $l.Options ", "}}{{else}}{{badge "bad" "No approved processor"}}{{end}}</dd>{{end}}
+{{if $l.Ref}}<dt>External reference</dt><dd>{{$l.Ref}}</dd>{{end}}
+{{if $l.Note}}<dt>Note</dt><dd>{{$l.Note}}</dd>{{end}}
+</dl></section>
+{{if and $l.Hold (can $ "supervisor")}}<section class="card"><h2>Decide about {{$l.Hold}} rejected pieces</h2>
+<form class="inline" method="post" action="/lots/{{$l.ID}}/decide">{{csrf $}}
+<div class="field"><label for="kind">Decision</label><select id="kind" name="kind" required><option value="">Choose…</option>{{range $l.Decide}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="dqty">Pieces</label><input class="qty" id="dqty" type="number" name="qty" min="1" max="{{$l.Hold}}" value="{{$l.Hold}}" required></div>
+<div class="field grow"><label for="dreason">Reason</label><input id="dreason" name="reason" maxlength="300" required></div><button type="submit">Record</button></form></section>{{end}}
+<h2>Shipments</h2><div class="table-wrap"><table><thead><tr><th>Shipment</th><th>Processor</th><th>Sent</th><th>Due</th><th class="num">Pieces</th><th class="num">Back</th><th class="num">Lost</th><th>Status</th></tr></thead><tbody>{{range $l.Lines}}<tr><td><a href="/shipments/{{.ShipmentID}}">{{.Shipment.Number}}</a>{{if .Rework}} {{badge "info" "Rework"}}{{end}}</td><td>{{.Processor.Label}}</td><td>{{date .Shipment.SentOn}}</td><td>{{date .Shipment.Due}}</td><td class="num">{{.Qty}}</td><td class="num">{{.Received}}</td><td class="num">{{.Lost}}</td><td>{{badge .Shipment.StatusKind .Shipment.StatusText}}</td></tr>{{else}}<tr><td colspan="8" class="empty">Not on a shipment yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Receipts and inspection</h2>{{template "receipttable" $l.Receipts}}
+{{if $l.Decisions}}<section class="card"><h2>Decisions on rejected pieces</h2><ul>{{range $l.Decisions}}<li>{{date .CreatedAt}}, {{.By}}: {{.Qty}} pieces, {{.KindText}}. {{.Reason}}</li>{{end}}</ul></section>{{end}}
+{{if and (can $ "supervisor") (not $l.Cancelled) (not $l.Lines)}}<section class="card"><h2>Cancel the lot</h2><form class="inline" method="post" action="/lots/{{$l.ID}}/cancel" data-confirm="Cancel this lot?">{{csrf $}}<div class="field grow"><label for="creason">Reason</label><input id="creason" name="reason" maxlength="300" required></div><button class="danger" type="submit">Cancel lot</button></form></section>{{end}}
+{{template "history" $l.History}}
+{{end}}

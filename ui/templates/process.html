@@ -1,0 +1,6 @@
+{{define "content"}}{{$p := .D}}
+<div class="page-head"><h1>{{$p.Label}}{{if not $p.Active}} {{badge "muted" "Not in use"}}{{end}}</h1>{{if can $ "supervisor"}}<a class="button ghost" href="/processes/{{$p.ID}}/edit">Edit</a>{{end}}</div>
+<section class="card"><dl class="facts"><dt>Specification</dt><dd>{{$p.Spec}}</dd><dt>Limits</dt><dd>{{$p.Limits}}{{if $p.Measured}}, at least {{$p.Readings}} readings per receipt{{end}}</dd><dt>Certificate</dt><dd>{{if $p.NeedsCert}}Required before pieces are accepted{{else}}Not required{{end}}</dd>{{if $p.Instructions}}<dt>Instructions</dt><dd>{{$p.Instructions}}</dd>{{end}}</dl></section>
+<h2>Approved processors</h2><div class="table-wrap"><table><thead><tr><th>Processor</th><th>Status</th><th>Valid until</th><th class="num">Processing days</th><th>Price</th></tr></thead><tbody>{{range $p.Approvals}}<tr><td><a href="/processors/{{.ProcessorID}}">{{.Processor.Label}}</a></td><td>{{badge .StatusKind .StatusText}}</td><td>{{date .ValidUntil}}</td><td class="num">{{.LeadDays}}</td><td>{{.PriceText}}</td></tr>{{else}}<tr><td colspan="5" class="empty">Nobody is approved. Open a processor to approve this process.</td></tr>{{end}}</tbody></table></div>
+{{template "history" $p.History}}
+{{end}}

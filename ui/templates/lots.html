@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Lots</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/lots/new">Add lot</a>{{end}}</div></div>
+<form class="filters" method="get" action="/lots">{{input .D.F "q" "Lot, job or part" "search"}}{{choose .D.F "state" "State" .D.States}}{{choose .D.F "process" "Process" .D.Processes}}<button type="submit">Show</button><a class="button ghost" href="/lots">Clear</a></form>
+{{template "lottable" .D.Rows}}{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,23 @@
+{{define "content"}}{{$r := .D}}
+<div class="page-head"><h1>{{$r.Lot.Part}}, {{$r.Qty}} pieces {{if $r.Inspected}}{{badge "good" "Inspected"}}{{else}}{{badge "warn" "To inspect"}}{{end}}</h1></div>
+{{if $r.CountDiff}}<p class="notice bad">You counted {{$r.Qty}}, but their delivery note says {{$r.Stated}}. Clear this up with the processor.</p>{{end}}
+<section class="card"><dl class="facts">
+<dt>Lot</dt><dd><a href="/lots/{{$r.LotID}}">{{$r.Lot.Number}}</a>, job {{$r.Lot.Job}}</dd>
+<dt>From</dt><dd>{{$r.Processor.Label}}, <a href="/shipments/{{$r.ShipmentID}}">{{$r.Shipment.Number}}</a>, their delivery note {{$r.TheirNote}}</dd>
+<dt>Received</dt><dd>{{date $r.On}} by {{$r.By}}</dd>
+<dt>Process</dt><dd>{{$r.Process.Label}}, {{$r.Process.Spec}}</dd>
+<dt>Limits</dt><dd>{{$r.Process.Limits}}{{if $r.Process.Measured}}, at least {{$r.Process.Readings}} readings{{end}}</dd>
+<dt>Certificate</dt><dd>{{if $r.Process.NeedsCert}}Required{{else}}Not required{{end}}{{if $r.Certificate}}: {{$r.Certificate}}{{end}}</dd>
+{{if $r.Inspected}}<dt>Result</dt><dd>{{$r.Accepted}} accepted, {{$r.Rejected}} rejected{{if $r.Reason}}: {{$r.Reason}}{{end}}</dd>
+{{if $r.Readings}}<dt>Readings</dt><dd>{{$r.ReadingText}} {{$r.Process.Unit}}, average {{num $r.Average}}</dd>{{end}}
+{{if $r.Concession}}<dt>Concession</dt><dd>{{$r.Concession}}</dd>{{end}}{{if $r.Remark}}<dt>Remark</dt><dd>{{$r.Remark}}</dd>{{end}}
+<dt>Inspected</dt><dd>{{datetime $r.InspectedAt}} by {{$r.InspectedBy}}</dd>{{end}}
+</dl></section>
+{{if and (not $r.Inspected) (can $ "operator")}}<section class="card"><h2>Inspect</h2><form method="post" action="/receipts/{{$r.ID}}">{{csrf $}}{{formerror $r.F}}<div class="form-grid">
+{{input $r.F "accepted" "Accepted pieces" "number" "required" "min=0"}}{{input $r.F "rejected" "Rejected pieces" "number" "required" "min=0"}}
+{{choose $r.F "reason" "Reason for rejection" $r.Reasons}}{{input $r.F "certificate" "Certificate number, checked" "text" "maxlength=80"}}</div>
+{{if $r.Process.Measured}}{{textarea $r.F "readings" (printf "Readings of the accepted pieces, %s, with a space between them" $r.Process.Unit) "maxlength=2000"}}{{end}}
+{{input $r.F "remark" "Remark" "text" "maxlength=500"}}
+{{if $r.Concede}}{{input $r.F "concession" "Concession: why pieces are accepted without certificate or outside the limits" "text" "maxlength=300"}}{{end}}
+<button type="submit">Record result</button></form></section>{{end}}
+{{end}}

@@ -1,0 +1,19 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if .D.Options}}<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "job" "Job or work order" "text" "required" "maxlength=40"}}
+{{input .D.F "part" "Part number" "text" "required" "maxlength=60"}}
+{{input .D.F "revision" "Drawing revision" "text" "maxlength=12"}}
+{{input .D.F "description" "Description" "text" "maxlength=200"}}
+{{choose .D.F "process_id" "Process on the drawing" .D.Options "required"}}
+{{input .D.F "qty" "Pieces" "number" "required" "min=1"}}
+{{input .D.F "need_by" "Needed back by" "date" "required"}}
+{{input .D.F "grams" "Weight of one piece, grams" "number" "min=0" "step=any"}}
+{{input .D.F "value" "Cost of one piece so far" "number" "min=0" "step=any"}}
+</div>
+{{textarea .D.F "note" "Note, such as threads to mask or surfaces to protect" "maxlength=1000"}}
+<p class="hint">The weight is needed for prices per kilogram. The cost shows how much value is out of the house.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{else}}<p>Add a <a href="/processes">process</a> first.</p>{{end}}</section>
+{{end}}

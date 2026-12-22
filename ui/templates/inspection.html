@@ -1,0 +1,3 @@
+{{define "content"}}<h1>Incoming inspection</h1>
+{{template "receipttable" .D.Rows}}{{pager .D.Pager}}
+<p class="hint">Open a receipt with its date to inspect it. Pieces cannot be used before that.</p>{{end}}

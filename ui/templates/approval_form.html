@@ -1,0 +1,6 @@
+{{define "content"}}<section class="card"><h1>{{.D.Title}}: {{.D.Processor.Label}}</h1>{{if .D.Options}}<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{choose .D.F "process_id" "Process" .D.Options "required"}}{{input .D.F "reference" "Basis of the approval, such as audit or sample report" "text" "required" "maxlength=100"}}
+{{input .D.F "valid_until" "Valid until" "date" "required"}}{{input .D.F "lead_days" "Working days at the processor" "number" "required" "min=0" "max=200"}}
+{{choose .D.F "basis" "Price basis" .D.Bases "required"}}{{input .D.F "price" "Price" "number" "required" "min=0" "step=any"}}{{input .D.F "min_charge" "Minimum charge per line" "number" "min=0" "step=any"}}</div>
+<p class="hint">If this processor already has an approval for the process, it is replaced. Shipments already sent keep their price.</p>
+<div class="actions"><button type="submit">Save approval</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>{{else}}<p>Add a <a href="/processes/new">process</a> first.</p>{{end}}</section>{{end}}

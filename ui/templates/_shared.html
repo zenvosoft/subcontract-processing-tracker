@@ -1,0 +1,17 @@
+{{define "history"}}<section class="card no-print"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>{{end}}
+
+{{define "lottable"}}<div class="table-wrap"><table>
+<thead><tr><th>Lot</th><th>Job</th><th>Part</th><th>Process</th><th class="num">Pieces</th><th class="num">To send</th><th class="num">Away</th><th class="num">To inspect</th><th class="num">Rejected</th><th class="num">Good</th><th>Needed by</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/lots/{{.ID}}">{{.Number}}</a></td><td>{{.Job}}</td><td>{{.Part}}{{if .Revision}} rev {{.Revision}}{{end}}<br><span class="hint">{{.Description}}</span></td><td>{{.Process.Code}}</td><td class="num">{{.Qty}}</td><td class="num">{{.ToSend}}{{if .ToRework}} + {{.ToRework}} rework{{end}}</td><td class="num">{{.Out}}</td><td class="num">{{.Inspect}}</td><td class="num">{{.Hold}}</td><td class="num">{{.Good}}</td><td>{{date .NeedBy}}{{if .Late}} {{badge "bad" "Late"}}{{end}}</td><td>{{badge .StatusKind .StatusText}}</td></tr>
+{{else}}<tr><td colspan="12" class="empty">No lots found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "shipmenttable"}}<div class="table-wrap"><table>
+<thead><tr><th>Shipment</th><th>Processor</th><th>Status</th><th>Sent</th><th>Due back</th><th class="num">Pieces</th><th class="num">Still out</th><th class="num">Value out</th><th class="num">Weight, kg</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/shipments/{{.ID}}">{{.Number}}</a></td><td><a href="/processors/{{.ProcessorID}}">{{.Processor.Code}}</a> {{.Processor.Name}}</td><td>{{badge .StatusKind .StatusText}}</td><td>{{date .SentOn}}</td><td>{{date .Due}}{{if .Late}} {{badge "bad" (printf "%d days late" .DaysLate)}}{{end}}</td><td class="num">{{.Pieces}}</td><td class="num">{{.Missing}}</td><td class="num">{{printf "%.2f" .Value}}</td><td class="num">{{num .Kilos}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No shipments found.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "receipttable"}}<div class="table-wrap"><table>
+<thead><tr><th>Received</th><th>Lot</th><th>Part</th><th>Process</th><th>From</th><th class="num">Pieces</th><th>Certificate</th><th>Result</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/receipts/{{.ID}}">{{date .On}}</a></td><td><a href="/lots/{{.LotID}}">{{.Lot.Number}}</a></td><td>{{.Lot.Part}}</td><td>{{.Process.Code}}</td><td>{{.Processor.Code}}, <a href="/shipments/{{.ShipmentID}}">{{.Shipment.Number}}</a>{{if .Rework}} {{badge "info" "Rework"}}{{end}}</td><td class="num">{{.Qty}}{{if .CountDiff}} {{badge "bad" (printf "note says %d" .Stated)}}{{end}}</td><td>{{if .Certificate}}{{.Certificate}}{{else if .Process.NeedsCert}}{{badge "warn" "Missing"}}{{else}}Not needed{{end}}</td><td>{{if .Inspected}}{{.Accepted}} accepted{{if .Rejected}}, {{.Rejected}} rejected: {{.Reason}}{{end}}{{if .Concession}} {{badge "warn" "Concession"}}{{end}}{{else}}{{badge "warn" (printf "Waiting %d days" .Waiting)}}{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">Nothing here.</td></tr>{{end}}</tbody></table></div>{{end}}

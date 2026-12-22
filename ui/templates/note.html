@@ -1,0 +1,12 @@
+{{define "content"}}{{$s := .D}}
+<div class="page-head no-print"><h1>Delivery note {{$s.Number}}</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/shipments/{{$s.ID}}">Back</a></div></div>
+{{if eq $s.Status "draft"}}<p class="notice">This is a draft. Mark the shipment as sent before the parts leave.</p>{{end}}
+<article class="sheet">
+<div class="two"><div><strong>{{$s.Company.Company}}</strong><p class="address">{{$s.Company.Address}}</p></div><div><span class="hint">To</span><br><strong>{{$s.Processor.Name}}</strong><p class="address">{{$s.Processor.Address}}</p>{{if $s.Processor.Contact}}<p>Attention: {{$s.Processor.Contact}}</p>{{end}}</div></div>
+<h2>Delivery note and processing order {{$s.Number}}</h2>
+<dl class="facts"><dt>Date</dt><dd>{{date $s.SentOn}}</dd><dt>Please return by</dt><dd>{{date $s.Due}}</dd><dt>Purchase order</dt><dd>{{$s.OrderNo}}</dd><dt>Carrier</dt><dd>{{$s.Carrier}}, {{$s.Packages}} packages, {{num $s.Kilos}} kg net</dd>{{if $s.Note}}<dt>Note</dt><dd>{{$s.Note}}</dd>{{end}}</dl>
+<table><thead><tr><th>Lot</th><th>Part</th><th class="num">Pieces</th><th>Process</th></tr></thead><tbody>{{range $s.Items}}<tr><td>{{.Lot.Number}}<br>Job {{.Lot.Job}}</td><td>{{.Lot.Part}}{{if .Lot.Revision}} rev {{.Lot.Revision}}{{end}}<br>{{.Lot.Description}}</td><td class="num">{{.Qty}}</td><td><strong>{{.Process.Name}}</strong>, {{.Process.Spec}}{{if .Rework}}<br><strong>Rework of rejected pieces, free of charge</strong>{{end}}{{if .Process.Measured}}<br>{{.Process.Limits}}{{end}}{{if .Process.Instructions}}<br>{{.Process.Instructions}}{{end}}{{if .Lot.Note}}<br>{{.Lot.Note}}{{end}}{{if .Process.NeedsCert}}<br>Send a certificate with the parts and state lot {{.Lot.Number}} on it.{{end}}</td></tr>{{end}}</tbody></table>
+<p>Keep the lots apart and write the lot numbers on your delivery note. Tell us before you process if the count differs.</p>
+<div class="sign"><div>Packed and counted by</div><div>Driver, date</div><div>Received and counted by, date</div></div>
+</article>
+{{end}}

@@ -1,0 +1,6 @@
+{{define "content"}}<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "code" "Short code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name, such as zinc plating with clear passivation" "text" "required" "maxlength=100"}}
+{{input .D.F "spec" "Specification as on the drawing" "text" "required" "maxlength=200"}}</div>
+{{textarea .D.F "instructions" "Instructions printed on every delivery note" "maxlength=1000"}}{{checkbox .D.F "needs_cert" "Pieces need a certificate before they are accepted"}}
+<fieldset><legend>Measured at incoming inspection</legend><div class="form-grid">{{input .D.F "low" "Lower limit" "number" "min=0" "step=any"}}{{input .D.F "high" "Upper limit" "number" "min=0" "step=any"}}{{input .D.F "unit" "Unit" "text" "maxlength=12" "placeholder=µm or HRC"}}{{input .D.F "readings" "Readings per receipt, at least" "number" "min=1" "max=50"}}</div><p class="hint">Leave empty when nothing is measured. Take the limits and the number of readings from your drawing and specification.</p></fieldset>
+{{checkbox .D.F "active" "In use"}}<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}
